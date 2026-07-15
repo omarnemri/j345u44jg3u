@@ -1,0 +1,19 @@
+Please execute a precision upgrade to the terminal interface synchronization, navigation structure, and responsive design of the "REPs" platform based on these exact constraints:
+
+1. Intelligent Live Keystroke Sync (The Typing Logic):
+   - In shared rooms (Co-op/Private), if only ONE user is typing, broadcast their exact input characters live, character-by-character (including backspaces and corrections) smoothly onto the active command line of all connected peers.
+   - Race-Condition Handling (Multiple users typing simultaneously): If more than one user starts typing at the exact same time, immediately suppress the live character injection to prevent terminal command collision. Instead, display a clean, non-intrusive typographic status indicator below the prompt (e.g., "[aziznemri] & [omar] are typing..."). Once they stop or submit, return to normal.
+
+2. New Navigation View: [SOLO_TERMINAL]:
+   - Add a dedicated navigation option named [SOLO_TERMINAL].
+   - This view must open a completely isolated, private single-user terminal instance. None of the connected friends or room members can see, interact with, or receive logs of what is typed here in real-time. It connects directly to the user's isolated host execution environment.
+
+3. Complete Mobile Responsive Layout (Mobile Friendly):
+   - Redesign the entire front-end grid using flexible CSS media queries to ensure 100% responsiveness on smartphones and tablets.
+   - On mobile screens, sidebars (like chat or active user lists) must gracefully collapse into sleek drawer menus or slide-in tabs, ensuring the main terminal [SOLO], [CO-OP], or [TEAM_CHAT] fills the viewport cleanly with optimized monospace font sizing.
+
+4. Style Retainers:
+   - Keep the monochrome theme (pure black and white) with the strict glowing lime-green (Dark Mode) / forest-green (Light Mode) contrast on terminal prompts.
+   - Maintain the real system shell execution environment (`child_process` execution and live `apt/install` tracking logs) intact.
+
+Please update the frontend socket emitters, the layout styling sheets, and the navigation route handlers to implement this highly polished, mobile-ready version.

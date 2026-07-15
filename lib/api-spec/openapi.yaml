@@ -1,0 +1,1018 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: REPs cyber security training platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Registration, login, and logout for the manual-approval account flow
+  - name: me
+    description: Current-user profile, contract acceptance, and own history
+  - name: admin
+    description: Owner-only user approval and forensic log access
+  - name: terminal
+    description: Simulated terminal execution
+  - name: chat
+    description: Team chat and private-room chat history (live messages are delivered over WebSocket)
+  - name: users
+    description: User search, public profiles, and the follow graph
+  - name: rooms
+    description: Private, invite-only rooms — hidden terminal + hidden chat for mutual followers
+  - name: Storage
+    description: Object storage upload and serving endpoints.
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new account
+      description: >
+        Creates the account with status "pending" (or "approved" if the email matches the
+        configured owner). No verification email or code is ever sent — approval is granted
+        manually by the Owner from the admin dashboard.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in with email and password
+      description: Fails with 403 unless the account status is "approved". Sets a session cookie on success.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out and clear the session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResult"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get the current authenticated user's profile
+      description: Auto-provisions a local user record on first call, linked to the authenticated identity.
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /me/contract-accept:
+    post:
+      operationId: acceptContract
+      tags: [me]
+      summary: Record legal contract acceptance for the current user
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /me/logs:
+    get:
+      operationId: getMyLogs
+      tags: [me]
+      summary: List the current user's own command history
+      responses:
+        "200":
+          description: List of the current user's command log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandLog"
+
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: List all registered users (owner only)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/UserStatus"
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{id}/approve:
+    post:
+      operationId: approveUser
+      tags: [admin]
+      summary: Approve a pending user (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/users/{id}/reject:
+    post:
+      operationId: rejectUser
+      tags: [admin]
+      summary: Reject a pending user (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Summary counts for the admin dashboard (owner only)
+      responses:
+        "200":
+          description: Aggregate counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/logs:
+    get:
+      operationId: listAllLogs
+      tags: [admin]
+      summary: List every command log entry across all users, most recent first (owner only)
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of command log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandLog"
+
+  /terminal/execute:
+    post:
+      operationId: executeCommand
+      tags: [terminal]
+      summary: Execute a simulated terminal command and log it for forensics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandInput"
+      responses:
+        "200":
+          description: Simulated command output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+
+  /chat/messages:
+    get:
+      operationId: listChatMessages
+      tags: [chat]
+      summary: List the most recent chat messages for Team Chat or a private room
+      description: >
+        Returns the last 100 messages, oldest first. Omit `roomId` for the global Team
+        Chat; pass it to fetch a private room's hidden chat (membership required).
+        New messages after the initial load arrive over the WebSocket "chat:message" event.
+      parameters:
+        - name: roomId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      description: |
+        Returns a presigned GCS URL for direct upload. The client sends JSON
+        metadata here, then uploads the file directly to the returned URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset from PUBLIC_OBJECT_SEARCH_PATHS
+      description: |
+        Unconditionally public — no authentication or ACL checks.
+        Searches PUBLIC_OBJECT_SEARCH_PATHS for the given file path.
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Relative file path within the public search paths.
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to serve public object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity from PRIVATE_OBJECT_DIR
+      description: |
+        Serves object entities uploaded via presigned URLs (chat attachments).
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Object path within the private object dir (e.g. `uploads/some-uuid`).
+      responses:
+        "200":
+          description: Object content streamed with correct Content-Type.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to serve object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /users/search:
+    get:
+      operationId: searchUsers
+      tags: [users]
+      summary: Search approved users by username
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserPublic"
+
+  /users/{id}:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get a user's minimal public profile, relative to the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Public profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPublic"
+
+  /users/{id}/follow:
+    post:
+      operationId: followUser
+      tags: [users]
+      summary: Follow a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPublic"
+    delete:
+      operationId: unfollowUser
+      tags: [users]
+      summary: Unfollow a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPublic"
+
+  /me/followers:
+    get:
+      operationId: getMyFollowers
+      tags: [me]
+      summary: List users following the current user
+      responses:
+        "200":
+          description: Followers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserPublic"
+
+  /me/following:
+    get:
+      operationId: getMyFollowing
+      tags: [me]
+      summary: List users the current user follows
+      responses:
+        "200":
+          description: Following
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserPublic"
+
+  /me/mutuals:
+    get:
+      operationId: getMyMutuals
+      tags: [me]
+      summary: List mutual follows — the trusted pool eligible for private-room invites
+      responses:
+        "200":
+          description: Mutual follows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserPublic"
+
+  /me/change-password:
+    post:
+      operationId: changePassword
+      tags: [me]
+      summary: Change the current user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangePasswordResult"
+
+  /rooms:
+    get:
+      operationId: listMyRooms
+      tags: [rooms]
+      summary: List private rooms the current user is a member of
+      responses:
+        "200":
+          description: Rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateRoom"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a private room with an initial set of mutual-follow members
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomInput"
+      responses:
+        "201":
+          description: Created room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateRoomDetail"
+
+  /rooms/{id}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get a private room's detail and member roster (members only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateRoomDetail"
+
+  /rooms/{id}/members:
+    post:
+      operationId: addRoomMember
+      tags: [rooms]
+      summary: Add a mutual-follow member to the room (creator only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddRoomMemberInput"
+      responses:
+        "200":
+          description: Updated room detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateRoomDetail"
+
+  /rooms/{id}/members/{userId}:
+    delete:
+      operationId: removeRoomMember
+      tags: [rooms]
+      summary: Remove a member from the room (creator only, or self to leave)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated room detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateRoomDetail"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    UserStatus:
+      type: string
+      enum: [pending, approved, rejected]
+
+    RegisterInput:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: "^[a-zA-Z0-9_.-]+$"
+        email:
+          type: string
+          minLength: 3
+          maxLength: 200
+        password:
+          type: string
+          minLength: 8
+          maxLength: 200
+
+    LoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          minLength: 1
+          maxLength: 200
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+
+    LogoutResult:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+
+    UserRole:
+      type: string
+      enum: [user, admin]
+
+    User:
+      type: object
+      required:
+        - id
+        - username
+        - email
+        - role
+        - status
+        - contractAccepted
+        - createdAt
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: "#/components/schemas/UserRole"
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        contractAccepted:
+          type: boolean
+        contractAcceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    UserPublic:
+      type: object
+      required:
+        - id
+        - username
+        - role
+        - createdAt
+        - followersCount
+        - followingCount
+        - isFollowing
+        - isFollowedBy
+        - isMutual
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          $ref: "#/components/schemas/UserRole"
+        createdAt:
+          type: string
+          format: date-time
+        followersCount:
+          type: integer
+        followingCount:
+          type: integer
+        isFollowing:
+          type: boolean
+          description: Whether the current user follows this profile
+        isFollowedBy:
+          type: boolean
+          description: Whether this profile follows the current user
+        isMutual:
+          type: boolean
+          description: Whether the follow relationship is mutual — the trust gate for private rooms
+
+    ChangePasswordInput:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 200
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 200
+
+    ChangePasswordResult:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+
+    PrivateRoom:
+      type: object
+      required:
+        - id
+        - name
+        - creatorId
+        - createdAt
+        - memberCount
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        creatorId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        memberCount:
+          type: integer
+
+    PrivateRoomMember:
+      type: object
+      required:
+        - id
+        - username
+        - isCreator
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        isCreator:
+          type: boolean
+
+    PrivateRoomDetail:
+      type: object
+      required:
+        - id
+        - name
+        - creatorId
+        - createdAt
+        - members
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        creatorId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrivateRoomMember"
+
+    CreateRoomInput:
+      type: object
+      required:
+        - name
+        - memberIds
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        memberIds:
+          type: array
+          items:
+            type: integer
+          description: Must all be mutual follows of the creator
+
+    AddRoomMemberInput:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: integer
+
+    AdminStats:
+      type: object
+      required:
+        - totalUsers
+        - pendingUsers
+        - approvedUsers
+        - rejectedUsers
+        - totalCommands
+        - commandsToday
+      properties:
+        totalUsers:
+          type: integer
+        pendingUsers:
+          type: integer
+        approvedUsers:
+          type: integer
+        rejectedUsers:
+          type: integer
+        totalCommands:
+          type: integer
+        commandsToday:
+          type: integer
+
+    CommandLog:
+      type: object
+      required:
+        - id
+        - userId
+        - username
+        - command
+        - output
+        - ipAddress
+        - createdAt
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        command:
+          type: string
+        output:
+          type: string
+        ipAddress:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CommandInput:
+      type: object
+      required:
+        - command
+      properties:
+        command:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    CommandResult:
+      type: object
+      required:
+        - output
+        - createdAt
+      properties:
+        output:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ChatMessage:
+      type: object
+      required:
+        - id
+        - userId
+        - username
+        - content
+        - roomId
+        - replyToId
+        - createdAt
+        - attachmentUrl
+        - attachmentType
+        - attachmentName
+        - attachmentSize
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        content:
+          type: string
+        roomId:
+          type: integer
+          nullable: true
+        replyToId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        attachmentUrl:
+          type: string
+          nullable: true
+          description: Object storage path (e.g. `/objects/uploads/uuid`) for an attached file/image.
+        attachmentType:
+          type: string
+          nullable: true
+          enum: [image, file, null]
+          description: Whether the attachment should render as an inline image preview or a downloadable file block.
+        attachmentName:
+          type: string
+          nullable: true
+          description: Original file name of the attachment.
+        attachmentSize:
+          type: integer
+          nullable: true
+          description: Attachment size in bytes.
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Original file name.
+        size:
+          type: integer
+          minimum: 1
+          description: File size in bytes.
+        contentType:
+          type: string
+          minLength: 1
+          description: MIME type of the file (e.g. `image/jpeg`).
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          description: Presigned GCS URL for PUT upload.
+        objectPath:
+          type: string
+          description: Normalized object path (e.g. `/objects/uploads/uuid`). Store this in your database.
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -1,0 +1,27 @@
+The platform still looks unfinished, unorganized, and lacks critical features. Also, commands are not executing, chat messages are not sending, and the default browser scrollbars look unprofessional. We need a massive structural, logic, and design overhaul. 
+
+Please completely rewrite and expand the application using these precise operational specifications:
+
+1. UI/UX Polishing & Modern Minimalism:
+   - Hide all default browser scrollbars globally using CSS (`scrollbar-width: none;` and `::-webkit-scrollbar { display: none; }`) for a smooth, high-end look.
+   - Clean up layout margins, paddings, and typography to look highly organized, sleek, and premium. Maintain the Monochromatic + Cyber Blue styling.
+
+2. Fixed Navigation & New Pages:
+   Create a persistent, sleek side or top navigation panel to switch between these core dashboards:
+   - [TERMINAL]: The collaborative operations space.
+   - [TEAM_CHAT]: The main group communication hub.
+   - [SEARCH_PROFILES]: A panel to search for other registered users, view their minimal profiles, "Follow" them, and send an invite to start a private session.
+   - [USER_PROFILE]: Displays the logged-in user's stats (Username, account status, list of followers, and history of accepted legal terms).
+   - [SETTINGS]: Manage account preferences, change password, and toggle between Light and Dark mode.
+
+3. Private Multi-User Rooms (Custom Co-op Sessions):
+   - In the [SEARCH_PROFILES] or [TEAM_CHAT] area, allow users who follow each other to click "Create Private Room".
+   - The creator of the room can invite specific friends to join. They can add or remove users dynamically from the session roster.
+   - Inside this Private Room, they get a completely hidden, private collaborative terminal and a private chat room. Nobody else on the platform can view their room, commands, or outputs except the members inside it.
+
+4. Fix Core Logic Issues (Critical Fixes):
+   - Terminal Execution Fix: Ensure the backend `child_process` or execution simulation handles input correctly. When a user hits enter, the output must render perfectly in the terminal in Cyber Blue text. Fix the broken command router.
+   - Chat System Fix: Fix the WebSocket/Socket.io implementation so messages broadcast instantly.
+   - Advanced Chat Features: Add message "Tagging/Mentioning" (using @username) and a "Reply" thread function to target specific messages in the chat history.
+
+Please rebuild the workspace routes, frontend components, and database schemas to support followers, private rooms, threads, and fully functional command/chat logic. Ensure everything works flawlessly out-of-the-box.

@@ -1,0 +1,21 @@
+The terminal is still just a fake simulator! When I run "install nmap", it only saves the text "nmap" to the database but doesn't install anything, causing "binary not found on PATH". Also, standard utilities like curl, wget, and git are completely blocked.
+
+Please replace the fake simulation router with a REAL environment execution engine by following these exact backend steps:
+
+1. Connect to the Real Linux Shell:
+   - In the backend execution router (where commands are received via WebSockets/API), stop returning hardcoded string simulation responses.
+   - Use the Node.js `child_process.exec` or `child_process.spawn` module to route incoming commands directly to the host container's real Bash shell.
+   - When a user types a command (like `git clone` or `curl`), it must actually run on the underlying Linux environment and stream the real live stdout/stderr directly back to Xterm.js.
+
+2. True Dynamic Installation Fix:
+   - When a user runs `install nmap` or `apt-get install nmap -y`, ensure the process spawns the real system package manager (`apt-get update && apt-get install nmap -y` or similar environment equivalent depending on the Replit sandbox permissions). 
+   - Let the user see the real download progress and installation logs. Once done, the actual `nmap` binary must be accessible on the PATH so running `nmap 127.0.0.1` executes the real network inspection tool.
+
+3. Strict Security Guardrail (Sandbox Protection):
+   - Because commands are now running for real on your server, implement a strict regex sanitization/validation layer before execution.
+   - Block dangerous filesystem manipulation commands completely (e.g., prevent `rm -rf`, modifying core application code, or accessing internal system credentials). If a restricted command pattern is matched, print "Access Denied: Restricted Command." directly to the terminal.
+
+4. UI Theme Integrity:
+   - Ensure that all real system outputs streamed to the terminal maintain the dynamic Green accent formatting (`ai_agent@reps:~$` or `username@reps:~$`) and flip cleanly between Light and Dark mode backgrounds as previously configured.
+
+Please rewrite the entire command execution logic to switch from mockup simulation to actual sandboxed system operations.

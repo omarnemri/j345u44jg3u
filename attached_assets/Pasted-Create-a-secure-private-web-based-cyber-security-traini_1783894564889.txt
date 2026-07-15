@@ -1,0 +1,27 @@
+Create a secure, private, web-based cyber security training platform named "REPs". 
+
+Key System Requirements:
+
+1. Technology Stack:
+   - Backend: Node.js with Express.js
+   - Frontend: HTML, Tailwind CSS, and vanilla JavaScript (or React)
+   - Terminal UI: Use Xterm.js to create a realistic terminal interface on the frontend.
+   - Database: SQLite or MongoDB to store users and logs.
+
+2. Strict Admin Approval System (Owner Control):
+   - Users can fill out a registration form (Username, Email, Password).
+   - Upon registration, the user status is set to `is_approved = false`. They CANNOT log in yet.
+   - Create a dedicated Admin/Owner Dashboard (accessible only by me).
+   - In the Admin Dashboard, I must see a list of pending users with an "Approve" or "Reject" button. Only after I click "Approve", `is_approved` becomes `true` and they can log in.
+
+3. Mandatory Terms of Service & Legal Contract:
+   - Before a newly approved user can access the main terminal dashboard for the first time, they must be presented with a full-screen "Legal Contract & Terms of Use" modal.
+   - The contract must explicitly state: "This platform is strictly for educational purposes. Any unauthorized scanning or attacking of external networks/devices is strictly prohibited. The user bears full civil and criminal liability, and the Owner reserves the right to take legal action and provide activity logs to law enforcement in case of misuse."
+   - The user must click an "I Agree and Accept Legal Liability" button to proceed. Store this acceptance (`contract_accepted = true`) in the database.
+
+4. Terminal Execution & Strict Activity Logging (Forensics):
+   - On the main dashboard, approved users get a terminal (Xterm.js).
+   - When a user types a command, the backend executes it securely. For simulation purposes, allow basic network commands (like ping, nslookup, whois, or basic nmap simulations).
+   - CRITICAL SECURITY REQUIREMENT: Every single command typed by any user must be logged in the database. The log must record: Timestamp, User ID, Username, the exact Command executed, and the User's IP address. This is for legal evidence in case of misuse.
+
+Please generate the complete workspace with clean, modular code, including the database models, authentication middleware, admin routes, terminal simulation, and a clean, dark-themed UI.

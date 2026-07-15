@@ -1,0 +1,22 @@
+Please execute an advanced UI/UX polish and real-time operational upgrade to the "REPs" platform. The current design still lacks professional structure, and the collaboration logic needs strict production-ready features.
+
+1. Ultimate UI/UX Grid & Layout Refinement (Ultra-Professional & Beautiful):
+   - Redesign the layout into a strict, pixel-perfect dashboard grid using modern CSS Grid/Flexbox. 
+   - Ensure all containers, sidebars, and panels have elegant, thin monochromatic borders, balanced paddings, and consistent alignments.
+   - The design must look extremely clean, premium, and sophisticated in both Light and Dark modes.
+
+2. Live Real-Time Terminal Collaboration (Keystroke Synchronization & Visual Separation):
+   - Upgrade the WebSocket/Socket.io terminal logic to sync character-by-character (Live Keystroke Tracking). When a friend is typing, deleting, or correcting text in the shared room, I must see it happening live on my screen smoothly before they hit Enter.
+   - Conflict Resolution (Multiple users typing at once): To prevent input collisions, implement a visual indicator. Each user typing in the shared terminal session must have their typed text prefixed or highlighted subtly with their nickname/color (e.g., [aziznemri] typing... or rendering distinct cursors), or assign separate input lines that merge cleanly upon execution. Ensure transitions and outputs render smoothly.
+
+3. Advanced Team Chat Overhaul (Media & File Sharing):
+   - Expand the chat system to support file and image uploads. 
+   - Add an attachment button or drag-and-drop zone within the chat panel. 
+   - Images sent in the chat must render as clean, framed inline previews. Files (PDFs, scripts, text logs) must appear as beautifully formatted, downloadable monochromatic blocks.
+   - Retain the tagging (@username) and reply thread features, keeping everything structured.
+
+4. Terminal Colors & Persistence Check:
+   - Ensure the terminal color logic from the previous request remains active (Glowing Lime Green in Dark Mode, Forest Green in Light Mode strictly for `username@reps:~$` and the banner; black/white context inversion for text and background).
+   - Verify that the simulated virtual tool installation (`installed_tools` database persistence) functions properly.
+
+Please completely overhaul the frontend interface, socket listeners, and upload storage controllers to match this highly advanced, interactive, and beautifully organized version.

@@ -1,0 +1,17 @@
+The current terminal looks too retro/arcade (childish) with all the green blocks and simulated layouts. Let's make this highly professional, realistic, and robust—designed for real-world utility. Please implement these structural updates:
+
+1. True Live Flight Data (No Mocking):
+   - Fully wire the backend and map to fetch real-time, actual live flights using the OpenSky Network API (or a reliable, free ADS-B API) without falling back to hardcoded mock flights.
+   - The map must represent real, active aircraft flying at this exact moment. If there is a rate limit on OpenSky, implement a 15-second server-side cache, but ensure the data is strictly pulled from the live sky.
+
+2. Professional, Realistic Terminal Design (Clean & Minimalist):
+   - Strip out all the unnecessary green retro frames, ASCII borders, and "blocks" from the terminal outputs. It looks like a game instead of a real OS tool.
+   - Keep the prompt `omarnemri@reps:~$` in green, and keep the initial system string `[REPs] Co-op Terminal session initialized.` in green.
+   - **All other text, commands, and outputs must be clean White (#FFFFFF) by default.**
+   - Only use Red (#FF3333) for true emergency codes, errors, or critical flight alerts (e.g., Squawk 7700 or failed pings).
+   - Clean up the syntax highlighting so it doesn't look messy. Only highlight command options (flags like `-c` or `--scan`) in a subtle dark blue or grey, keeping everything else clean and readable.
+
+3. Real Linux Command Integration (Pro-Grade):
+   - Ensure the terminal is a fully functional sandboxed terminal, supporting actual system-level commands.
+   - When running network tools like `ping`, `traceroute`, or `nslookup`, they should output real, actual results instantly using live backend networking, rather than fake static text.
+   - Make the custom aviation commands highly technical and informative (e.g., `radar --scan` should print a clean, tab-separated table of actual ICAO hex codes, altitude in feet, speed in knots, and true headings of flights currently in the local airspace, with zero retro-gaming clutter).

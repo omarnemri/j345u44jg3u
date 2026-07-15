@@ -1,0 +1,24 @@
+Please execute a major functional upgrade by replacing the active users side panel next to the terminal with an autonomous "AI Cyber Assistant Panel".
+
+1. AI Cyber Assistant Panel Integration:
+   - Completely REMOVE the `[ACTIVE_OPERATIVES]` list panel that sits next to the terminal.
+   - Replace it with a sleek, monochromatic chat interface named `[AI_OPERATIVE_AGENT]`. 
+   - This panel will have a prompt input field at the bottom where the user can chat with an AI specialized in cybersecurity and terminal operations.
+
+2. Autonomous Command Injection (AI Typing into CMD):
+   - When a user submits a prompt to the AI Agent (e.g., "Scan 127.0.0.1 for open ports" or "Simulate an automated vulnerability check"), the AI backend must process the request.
+   - Instead of just replying with text in the chat box, the AI Agent must AUTONOMOUSLY inject commands directly into the active Terminal view.
+   - The AI must stream its command generation character-by-character (Live Typing Effect) into the user's input line, and then programmatically trigger the 'Enter/Submit' key to execute it.
+   - The user will see the AI literally typing out real scripts and network tools (like nmap, curl, etc.) live inside the CMD, executing them, and handling the outputs smoothly.
+
+3. Structured AI Orchestration & Guardrails:
+   - The AI backend prompt engineering must instruct the model to output shell commands tailored to the user's intent.
+   - It must execute these commands sequentially (e.g., wait for the first command output to finish, analyze the result, and then type the next command automatically until the task is complete).
+   - Ensure the AI stays within the sandboxed command parameters (`installed_tools` and allowed binaries) to avoid malicious server manipulation.
+
+4. Layout & Visual Continuity:
+   - Keep the entire panel design strictly Monochromatic (Pure Black and White). 
+   - The typing effect inside the terminal triggered by the AI must maintain the custom Green color scheme (`username@reps:~$` prompt logic) but indicate the AI is operating (e.g., changing the prompt dynamically to `ai_agent@reps:~$` while it is typing).
+   - Ensure full mobile responsiveness for this new dual-panel (Terminal + AI Chat) layout.
+
+Please implement the backend AI routing middleware, the frontend WebSocket automation hooks, and the newly structured side-panel UI components.

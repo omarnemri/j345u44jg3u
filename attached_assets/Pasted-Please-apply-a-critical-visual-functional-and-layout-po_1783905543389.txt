@@ -1,0 +1,22 @@
+Please apply a critical visual, functional, and layout polish to the current version of the "REPs" platform based on these exact specifications:
+
+1. Dynamic Light/Dark Mode for Terminal (Fixing the Contrast Issue):
+   - When switching to Light Mode: The entire terminal container background must seamlessly change to pure white, and the typed text/output text must become black so it is 100% readable. 
+   - When switching to Dark Mode: The terminal background reverts to black and the text reverts to white.
+   - The theme toggle must properly refresh the Xterm.js options (using `terminal.options.theme`) or update the CSS variables assigned to the terminal viewport dynamically.
+
+2. Precise Cyber Blue Accent Restriction:
+   - Restrict the Cyber Blue accent color strictly to critical terminal elements: the initial initialization banner `[REPs] Co-op Terminal session initialized.` and the user prompt line `username@reps:~$`.
+   - Remove the Cyber Blue color from all global navigation buttons, headers, status blocks, and borders. The rest of the platform UI must be strictly high-contrast Minimalist Monochromatic (Pure Black and Pure White only).
+
+3. Premium UI & Clean Layout Refinement:
+   - Make the layout look ultra-professional, beautifully aligned, and high-end. 
+   - Ensure pixel-perfect margins, clean border lines, and sophisticated spacing for all navigation items, the terminal console, and side panels.
+
+4. Virtual Package/Tool Installation & Database Persistence:
+   - Implement a simulated tool installation system inside the terminal (e.g., when a user runs a custom command like `install nmap` or `install exploit-db`).
+   - Create a new data field in the Database User Model called `installed_tools` (an array of strings).
+   - When a tool is successfully installed via the terminal command line, it must be permanently saved to that specific user's database storage. 
+   - If the user logs out and logs back in, running a list command (like `show tools` or `ls`) must fetch and display their dynamically saved packages directly from the database storage.
+
+Please execute these upgrades cleanly across the frontend theme layers, Xterm configurations, terminal router handlers, and database schema controllers.

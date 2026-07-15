@@ -1,0 +1,22 @@
+Please refactor and completely redesign the current "REPs" cyber training application based on the following professional, high-end specifications. The goal is to make it look highly sophisticated, complex, clean, and hyper-functional.
+
+1. High-End UI/UX Overhaul (Strict Aesthetic Rules):
+   - Theme: Pure monochromatic design (Black and White only) across all layouts, inputs, and sidebars.
+   - Accent Color: Completely REMOVE the red color. Replace all red text, highlights, and status logs in the terminal/UI with a crisp, professional Cyber Blue color.
+   - No Emojis/Icons: Completely remove all icons and emojis across the entire platform. Use clean, raw typography (monospace/sans-serif text layout) to indicate status and actions.
+   - Dark/Light Mode: Implement a toggle switch to seamlessly shift between a stark Light Mode (White background, black text) and Dark Mode (Black background, white text).
+
+2. Structural Features & New Pages:
+   - Chat Room: Add a dedicated "Team Chat" tab or sidebar where approved logged-in users can communicate in real-time.
+   - Admin Controls & Sign-In: Maintain the strict invite-only flow and admin approval workspace, but style it to fit the new monochromatic theme perfectly.
+
+3. Multiplayer/Collaborative Terminal (Co-op Execution):
+   - Implement real-time terminal synchronization using WebSockets (or Socket.io).
+   - If two or more users are active, allow them to join a shared terminal session where they can both type commands and view output simultaneously in real-time.
+   - Ensure the terminal output colors display user prompts and command syntax in the new Cyber Blue accent color instead of red.
+
+4. Architecture & Cleanliness:
+   - Eliminate unnecessary generic landing sections. Keep the design compact, complex, dense with practical data grids, and ready for continuous production use.
+   - Retain the background forensics log engine (IP tracking, strict command logging, timestamps) intact.
+
+Please update the entire repository code (Frontend, Backend, and styling) to reflect this elite, highly operational version of the platform.

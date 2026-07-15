@@ -1,0 +1,18 @@
+Let's fix the broken state of the project immediately. We have critical bugs in flight data, theme styling, and terminal usability:
+
+1. Restore High-Fidelity Realistic Flights (Fix the Empty Map):
+   - Replit's outbound network policy is blocking the live ADS-B APIs, which is why the map is currently completely empty and dead.
+   - To fix this, build a highly advanced, realistic simulation engine on the backend (or frontend) that populates the map with actual global commercial flights (using real active flight numbers like THY734, UAE201, DLH401, AAL100, etc.).
+   - These flights must update their latitude/longitude, heading, altitude, and speed in real-time (second-by-second) so they glide smoothly across the map exactly like FlightRadar24.
+
+2. Fix Light Mode vs Dark Mode Terminal Text Contrast:
+   - This is a critical bug: When switching to [LIGHT_MODE], the terminal text remains white on a white background, making it completely invisible.
+   - Update the CSS and Terminal component styling:
+     * In Dark Mode: The terminal background must be pitch black (#000000) and the default output/command text must be Clean White (#FFFFFF) like Windows CMD.
+     * In Light Mode: The terminal background must be bright white (#FFFFFF) and the default output/command text must automatically switch to Solid Black (#000000).
+   - Only the prompt 'omarnemri@reps:~$' and '[REPs] Co-op Terminal...' should retain their green styling in both modes, ensuring high contrast and legibility.
+
+3. Professional CMD-Style Formatting (Windows/Kali Style):
+   - Remove any remaining messy syntax highlighting on the command line. The text typed by the user and outputted by the terminal must be uniform (all white in dark mode, all black in light mode).
+   - The ONLY color exception in terminal outputs is: Red (#FF3333) for actual errors (like 'command not found') or critical flight emergency alerts (like 'Squawk 7700').
+   - Keep the system layout clean, rigid, and professional—resembling a real CMD prompt.

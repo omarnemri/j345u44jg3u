@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "REPs"
+version = "1.0.0"
+id = "artifacts/reps"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25315
+
+[services.development]
+run = "pnpm --filter @workspace/reps run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/reps", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/reps/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25315"
+BASE_PATH = "/"
